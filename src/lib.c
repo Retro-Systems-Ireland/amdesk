@@ -142,6 +142,10 @@ int dos_findnext(void){
   regs_init();R.ax=0x4f00;int21(&R);
   return (R.flags&1)?-1:0;
 }
+int dos_error(void){ /* last INT21 error code (AH=59h) */
+  regs_init();R.ax=0x5900;R.bx=0;int21(&R);
+  return R.ax&0xff;
+}
 int dos_exec(const char*path,const char*tail){
   static char tailbuf[130];
   static u16 pb[7];

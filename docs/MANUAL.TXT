@@ -138,7 +138,7 @@ kernel area about 148K, shell about 32K, desktop about
 68K, leaving roughly 220K or more for DOS programs on a
 512K machine. Control Panel is compact at CGA height
 (date/time buttons omitted there). Folder windows show
-up to 48 items; Notepad holds about 2K of text.
+up to 40 items; Notepad holds about 700 bytes of text.
 
 4. DOS COMMANDS
 ---------------

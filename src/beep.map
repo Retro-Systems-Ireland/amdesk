@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/12/28 19:07:10
+Created on:       26/12/28 19:34:08
 Executable Image: beep.com
 creating a RAW Binary Image executable
 
@@ -69,4 +69,4 @@ Warning! W1023: no starting address found, using 00000100
 Stack size:  1000 (4096.)
 Memory size:  0678 (1656.)
 Entry point address: 00000100
-Link time: 00:00.87
+Link time: 00:00.07

@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/12/28 19:07:10
+Created on:       26/12/28 19:34:08
 Executable Image: attrib.com
 creating a RAW Binary Image executable
 
@@ -13,7 +13,7 @@ creating a RAW Binary Image executable
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          00001450             000011d2
+DGROUP                          00001460             000011d2
 
 
 
@@ -24,12 +24,12 @@ DGROUP                          00001450             000011d2
 Segment                Class          Group          Address         Size
 =======                =====          =====          =======         ====
 
-_TEXT                  CODE           AUTO           00000100        0000134b
-ZZPAD                  CODE           AUTO           00001450        00000000
-CONST                  DATA           DGROUP         00001450        0000006d
-CONST2                 DATA           DGROUP         000014be        00000000
-_DATA                  DATA           DGROUP         000014be        00000000
-_BSS                   BSS            DGROUP         000014be        00001164
+_TEXT                  CODE           AUTO           00000100        0000135c
+ZZPAD                  CODE           AUTO           00001460        00000000
+CONST                  DATA           DGROUP         00001460        0000006d
+CONST2                 DATA           DGROUP         000014ce        00000000
+_DATA                  DATA           DGROUP         000014ce        00000000
+_BSS                   BSS            DGROUP         000014ce        00001164
 
 
                         +----------------+
@@ -59,7 +59,7 @@ Module: crt0.obj(crt0.obj)
 Module: attrib.obj(attrib.obj)
 0000058e       main_
 Module: lib.obj(lib.obj)
-0000153e+      _dta
+0000154e+      _dta
 0000072d*      _inp_
 00000738*      _outp_
 00000744       _my_ds
@@ -105,24 +105,25 @@ Module: lib.obj(lib.obj)
 00001036+      _dos_set_dta
 00001044+      _dos_findfirst
 00001080*      _dos_findnext
-000010ab*      _dos_exec
-0000113d*      _dos_exitcode
-00001149*      _dos_alloc
-00001175*      _dos_free
-000011a1+      _dos_resize
-000011d3*      _shrink_self
-000011e5*      _dos_diskfree
-00001250*      _dos_datetime
-000012bb*      _dos_setdate
-000012de*      _dos_settime
-00001306*      _file_exists
-00001323*      _file_size
-00001347*      _copy_file
-000013c4*      _text_mode
-000013d8*      _cls_
-00001407+      _gotoxy
-00001429*      _cursor_off
-0000143a*      _cursor_on
+000010ab*      _dos_error
+000010bc*      _dos_exec
+0000114e*      _dos_exitcode
+0000115a*      _dos_alloc
+00001186*      _dos_free
+000011b2+      _dos_resize
+000011e4*      _shrink_self
+000011f6*      _dos_diskfree
+00001261*      _dos_datetime
+000012cc*      _dos_setdate
+000012ef*      _dos_settime
+00001317*      _file_exists
+00001334*      _file_size
+00001358*      _copy_file
+000013d5*      _text_mode
+000013e9*      _cls_
+00001418+      _gotoxy
+0000143a*      _cursor_off
+0000144b*      _cursor_on
 Warning! W1014: stack segment not found
 Warning! W1023: no starting address found, using 00000100
 
@@ -132,6 +133,6 @@ Warning! W1023: no starting address found, using 00000100
                         +-----------------------+
 
 Stack size:  1000 (4096.)
-Memory size:  2522 (9506.)
+Memory size:  2532 (9522.)
 Entry point address: 00000100
-Link time: 00:00.19
+Link time: 00:00.38

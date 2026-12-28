@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/12/28 19:07:09
+Created on:       26/12/28 19:34:08
 Executable Image: amdesk.com
 creating a RAW Binary Image executable
 
@@ -13,7 +13,7 @@ creating a RAW Binary Image executable
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          0000a9f0             00005504
+DGROUP                          0000b130             00004b24
 
 
 
@@ -24,12 +24,12 @@ DGROUP                          0000a9f0             00005504
 Segment                Class          Group          Address         Size
 =======                =====          =====          =======         ====
 
-_TEXT                  CODE           AUTO           00000100        0000a8e6
-ZZPAD                  CODE           AUTO           0000a9f0        00000000
-CONST                  DATA           DGROUP         0000a9f0        00000f16
-CONST2                 DATA           DGROUP         0000b906        00000530
-_DATA                  DATA           DGROUP         0000be36        000000d0
-_BSS                   BSS            DGROUP         0000bf06        00003fee
+_TEXT                  CODE           AUTO           00000100        0000b02e
+ZZPAD                  CODE           AUTO           0000b130        00000000
+CONST                  DATA           DGROUP         0000b130        00001010
+CONST2                 DATA           DGROUP         0000c140        00000530
+_DATA                  DATA           DGROUP         0000c670        000000d6
+_BSS                   BSS            DGROUP         0000c746        0000350e
 
 
                         +----------------+
@@ -57,76 +57,77 @@ Module: crt0.obj(crt0.obj)
 0000055f       __I4M
 00000561       __I4D
 Module: amdesk.obj(amdesk.obj)
-00008e31       main_
+00009568       main_
 Module: mouse.obj(mouse.obj)
-00009c4b       _amstrad_mouse_install
-00009c70       _amstrad_mouse_remove
-0000bf05       _am_btn_state
+0000a382       _amstrad_mouse_install
+0000a3a7       _amstrad_mouse_remove
+0000c745       _am_btn_state
 Module: lib.obj(lib.obj)
-0000ee10       _dta
-00009cc8       _inp_
-00009cd3       _outp_
-00009cdf       _my_ds
-00009ce2+      _upc
-00009cf7       _slen
-00009d09       _scopy
-00009d20       _scat
-00009d3f       _scmp
-00009d64       _sicmp
-00009db4       _snicmp
-00009e26       _memcpy
-00009e47       _memset
-00009e63*      _memcmp
-00009e92       _strchr_
-00009eae*      _atoi_
-00009efe       _peekb
-00009f0c*      _pokeb
-00009f1d       _peekw
-00009f2b       _pokew
-00009f3c       _far_memcpy
-00009f63       _far_memset
-00009f9c       _putc_
-00009fcf       _puts_
-0000a083       _printf_
-0000a25c       _getkey
-0000a272       _key_ready
-0000a293       _cmdtail
-0000a2f3*      _parse_args
-0000a35d       _dos_open
-0000a38d       _dos_create
-0000a3c0       _dos_close
-0000a3ec       _dos_read
-0000a425       _dos_write
-0000a45e*      _dos_seek
-0000a4a0       _dos_delete
-0000a4cc       _dos_mkdir
-0000a4f8       _dos_rmdir
-0000a524       _dos_rename
-0000a556*      _dos_chdir
-0000a582*      _dos_getcwd
-0000a59c*      _dos_getdrive
-0000a5b5*      _dos_setdrive
-0000a5d1       _dos_set_dta
-0000a5df       _dos_findfirst
-0000a61b       _dos_findnext
-0000a646       _dos_exec
-0000a6d8*      _dos_exitcode
-0000a6e4*      _dos_alloc
-0000a710*      _dos_free
-0000a73c+      _dos_resize
-0000a76e       _shrink_self
-0000a780       _dos_diskfree
-0000a7eb       _dos_datetime
-0000a856       _dos_setdate
-0000a879       _dos_settime
-0000a8a1*      _file_exists
-0000a8be*      _file_size
-0000a8e2       _copy_file
-0000a95f       _text_mode
-0000a973       _cls_
-0000a9a2+      _gotoxy
-0000a9c4*      _cursor_off
-0000a9d5*      _cursor_on
+0000eb70       _dta
+0000a3ff       _inp_
+0000a40a       _outp_
+0000a416       _my_ds
+0000a419+      _upc
+0000a42e       _slen
+0000a440       _scopy
+0000a457       _scat
+0000a476       _scmp
+0000a49b       _sicmp
+0000a4eb       _snicmp
+0000a55d       _memcpy
+0000a57e       _memset
+0000a59a*      _memcmp
+0000a5c9       _strchr_
+0000a5e5*      _atoi_
+0000a635       _peekb
+0000a643*      _pokeb
+0000a654       _peekw
+0000a662       _pokew
+0000a673       _far_memcpy
+0000a69a       _far_memset
+0000a6d3       _putc_
+0000a706       _puts_
+0000a7ba       _printf_
+0000a993       _getkey
+0000a9a9       _key_ready
+0000a9ca       _cmdtail
+0000aa2a*      _parse_args
+0000aa94       _dos_open
+0000aac4       _dos_create
+0000aaf7       _dos_close
+0000ab23       _dos_read
+0000ab5c       _dos_write
+0000ab95*      _dos_seek
+0000abd7       _dos_delete
+0000ac03       _dos_mkdir
+0000ac2f       _dos_rmdir
+0000ac5b       _dos_rename
+0000ac8d*      _dos_chdir
+0000acb9*      _dos_getcwd
+0000acd3*      _dos_getdrive
+0000acec*      _dos_setdrive
+0000ad08       _dos_set_dta
+0000ad16       _dos_findfirst
+0000ad52       _dos_findnext
+0000ad7d       _dos_error
+0000ad8e       _dos_exec
+0000ae20*      _dos_exitcode
+0000ae2c*      _dos_alloc
+0000ae58*      _dos_free
+0000ae84+      _dos_resize
+0000aeb6       _shrink_self
+0000aec8       _dos_diskfree
+0000af33       _dos_datetime
+0000af9e       _dos_setdate
+0000afc1       _dos_settime
+0000afe9*      _file_exists
+0000b006*      _file_size
+0000b02a       _copy_file
+0000b0a7       _text_mode
+0000b0bb       _cls_
+0000b0ea+      _gotoxy
+0000b10c*      _cursor_off
+0000b11d*      _cursor_on
 Warning! W1014: stack segment not found
 Warning! W1023: no starting address found, using 00000100
 
@@ -136,6 +137,6 @@ Warning! W1023: no starting address found, using 00000100
                         +-----------------------+
 
 Stack size:  1000 (4096.)
-Memory size:  fdf4 (65012.)
+Memory size:  fb54 (64340.)
 Entry point address: 00000100
-Link time: 00:00.11
+Link time: 00:00.47

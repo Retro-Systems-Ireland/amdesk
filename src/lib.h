@@ -63,6 +63,7 @@ void dos_setdrive(int d);
 void dos_set_dta(void*p);
 int dos_findfirst(const char*path,int attr);
 int dos_findnext(void);
+int dos_error(void);
 extern char dta[64];
 int dos_exec(const char*path,const char*tail);
 int dos_exitcode(void);

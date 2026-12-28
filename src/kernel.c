@@ -191,7 +191,8 @@ static u32 dir_buf_lba=0xffffffffUL; static int dir_buf_drive=-1;
 
 static int bios_disk(int ah,u8 drv,u16 cyl,u8 head,u8 sec,u8 count,u16 seg,u16 off){
   struct Regs r; int tries;
-  for(tries=0;tries<4;tries++){
+  int maxtries=(drv<0x80)?2:4; /* floppy: bounded, no long hang */
+  for(tries=0;tries<maxtries;tries++){
     memset(&r,0,sizeof(r));
     r.ax=((u16)ah<<8)|count;
     r.cx=(u16)((cyl<<8)|((cyl>>2)&0xc0)|sec);
@@ -279,11 +280,19 @@ int drive_mount(int drv){
   d->hidden=rd32(bpb+28);
   if(d->is_hd && part_lba && d->hidden==0) d->hidden=part_lba;
   if(d->spc==0||d->spf==0||d->root_entries==0){ d->present=0; return -1; }
+  /* BPB sanity: a corrupt/foreign boot sector must not send
+     directory or FAT walks off into huge loops. */
+  if(d->spc>128||(d->spc&(d->spc-1))||d->nfats<1||d->nfats>2||
+     d->root_entries>1024||d->spf>256||d->spt==0||d->spt>63||
+     d->heads==0||d->heads>255||d->total_secs==0){
+    d->present=0; return -1; }
   d->fat_lba=d->hidden+d->reserved;
   d->root_lba=d->fat_lba+(u32)d->nfats*d->spf;
   d->root_secs=(u16)((d->root_entries*32)/512);
   d->data_lba=d->root_lba+d->root_secs;
+  if(d->data_lba-d->hidden>=d->total_secs){ d->present=0; return -1; }
   d->clusters=(d->total_secs-(d->data_lba-d->hidden))/d->spc;
+  if(d->clusters<1||d->clusters>65525UL){ d->present=0; return -1; }
   d->fat16=(d->clusters>=4085);
   memcpy(d->label,bpb+43,11); d->label[11]=0;
   d->serial=rd32(bpb+39);
@@ -431,9 +440,10 @@ static int dir_get(int drv,u16 dir_cluster,u16 idx,u8*out){
   } else {
     u16 per_cluster=(u16)d->spc*16;
     u16 c=dir_cluster; u16 skip=idx/per_cluster; u16 within=idx%per_cluster;
+    if(c<2||(u32)c>d->clusters+1) return 0;
     while(skip--){
       c=fat_get(drv,c);
-      if(cluster_eof(d,c)||c<2) return 0;
+      if(cluster_eof(d,c)||c<2||(u32)c>d->clusters+1) return 0;
     }
     { u32 lba=cluster_lba(d,c)+within/16; u16 o=(within%16)*32;
       if(dir_sector_read(drv,lba)) return -1;
@@ -453,9 +463,10 @@ static int dir_put(int drv,u16 dir_cluster,u16 idx,u8*ent){
   } else {
     u16 per_cluster=(u16)d->spc*16;
     u16 c=dir_cluster; u16 skip=idx/per_cluster; u16 within=idx%per_cluster;
+    if(c<2||(u32)c>d->clusters+1) return -1;
     while(skip--){
       c=fat_get(drv,c);
-      if(cluster_eof(d,c)||c<2) return -1;
+      if(cluster_eof(d,c)||c<2||(u32)c>d->clusters+1) return -1;
     }
     { u32 lba=cluster_lba(d,c)+within/16; u16 o=(within%16)*32;
       if(dir_sector_read(drv,lba)) return -1;
@@ -466,7 +477,10 @@ static int dir_put(int drv,u16 dir_cluster,u16 idx,u8*ent){
 static int dir_extend(int drv,u16 dir_cluster){
   /* append a zeroed cluster to a subdirectory; return 0 ok */
   struct Drive*d=&drives[drv]; u16 c=dir_cluster,last=dir_cluster,nc; int i;
-  while(!cluster_eof(d,c)&&c>=2){ last=c; c=fat_get(drv,c); }
+  u32 guard=0;
+  while(!cluster_eof(d,c)&&c>=2&&(u32)c<=d->clusters+1){
+    if(++guard>d->clusters+2) return -1; /* FAT loop */
+    last=c; c=fat_get(drv,c); }
   nc=cluster_alloc(drv);
   if(!nc) return -1;
   fat_set(drv,last,nc);
@@ -593,6 +607,7 @@ static int resolve_path(const char*path,struct PathRes*pr,int want_dir){
         if(ent[0]==0) break;
         if(name_match(pat,ent)&&(ent[11]&0x10)){ found=1; break; }
         idx++;
+        if(idx>8192) break; /* bounded scan, FAT-loop safe */
       }
       if(!found) return -1;
       dir=rd16(ent+26);
@@ -700,9 +715,10 @@ static u16 file_cluster_at(int h,u32 pos,int extend){
     for(i=0;i<d->spc;i++)
       disk_write(hd->drv,cluster_lba(d,c)+i,KERNEL_SEG,(u16)(u32)sector_buf);
   }
+  if(c<2||(u32)c>d->clusters+1) return 0;
   for(i=0;i<want;i++){
     u16 n=fat_get(hd->drv,c);
-    if(cluster_eof(d,n)||n<2){
+    if(cluster_eof(d,n)||n<2||(u32)n>d->clusters+1){
       if(!extend) return 0;
       n=cluster_alloc(hd->drv);
       if(!n) return 0;
@@ -1303,8 +1319,11 @@ store_state:
     dir_cluster=peekw(dta_seg,dta_off+13);
     idx=peekw(dta_seg,dta_off+15);
   }
+  { int scanned=0;
   for(;;){
-    u8 ent[32]; int rr=dir_get(drv,dir_cluster,idx,ent);
+    u8 ent[32]; int rr;
+    if(++scanned>4096){ set_error(r,18); return 0; }
+    rr=dir_get(drv,dir_cluster,idx,ent);
     if(rr<=0||ent[0]==0){ set_error(r,18); return 0; }
     idx++;
     if(ent[0]==0xe5) continue;
@@ -1328,6 +1347,7 @@ store_state:
     }
     clear_error(r); r->ax=0;
     return 0;
+  }
   }
 }
 static void fcb_dispatch(struct Regs*r);

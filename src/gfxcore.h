@@ -20,7 +20,7 @@ static int gfx_detected=0;
    neighbouring icon. */
 #define ICON_CELL_W 80
 #define ICON_CELL_H 68
-static u8 font[128*14]; /* ASCII only: segment space */
+static u8 font[96*14]; /* printable ASCII only: segment space */
 static int font_h=14;
 static int pattern_id=2;
 /* Colour themes. Drawing stays 1-bit (c=1 ink, c=0 paper);
@@ -157,9 +157,9 @@ static void load_font(void){
   struct Regs r;int ch,row,stride;
   if(font_bh==3){
     font_h=8;
-    for(ch=0;ch<128;ch++){
+    for(ch=0;ch<96;ch++){
       for(row=0;row<14;row++)
-        font[ch*14+row]=(ch>=32&&ch<127&&row<8)?font8[ch-32][row]:0;
+        font[ch*14+row]=(ch<95&&row<8)?font8[ch][row]:0;
     }
     return;
   }
@@ -170,9 +170,9 @@ static void load_font(void){
   int10(&r);
   stride=r.cx?r.cx:14;
   font_h=stride>14?14:stride;
-  for(ch=0;ch<128;ch++){
+  for(ch=0;ch<96;ch++){
     far_memcpy(my_ds(),(u16)(font+ch*14),r.es,
-               (u16)(r.bp+ch*stride),font_h);
+               (u16)(r.bp+(ch+32)*stride),font_h);
     for(row=font_h;row<14;row++)font[ch*14+row]=0;
   }
 }
@@ -536,7 +536,7 @@ static void xor_rect(int x,int y,int w,int h){
    common case: text x positions are mostly multiples of 8
    offset by window x), two shifted stores otherwise. */
 static void draw_char(int x,int y,char ch,int fg,int bg){
-  int row;u8*fp=font+((u8)ch&0x7f)*14;
+  int row;u8*fp=font+(((u8)ch>=32&&(u8)ch<128)?((u8)ch-32):0)*14;
   u8 fgm=fg?0xff:0x00,bgm=bg?0xff:0x00;
   if(x+8<=clip_x0||x>=clip_x1||y+font_h<=clip_y0||y>=clip_y1)return;
   if(x>=clip_x0&&x+8<=clip_x1&&y>=clip_y0&&y+font_h<=clip_y1){
@@ -603,7 +603,7 @@ static void bevel_rect(int x,int y,int w,int h,int raised){
 static void draw_text_big(int cx,int y,const char*s,int scale){
   int x=cx-(int)slen(s)*8*scale/2;
   while(*s){
-    u8*fp=font+((u8)*s&0x7f)*14;int row,col;
+    u8*fp=font+(((u8)*s>=32&&(u8)*s<128)?((u8)*s-32):0)*14;int row,col;
     for(row=0;row<14;row++){
       col=0;
       while(col<8){

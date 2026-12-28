@@ -15,7 +15,7 @@
 
 /* ---------- windows ---------- */
 #define MAXWIN 6
-#define MAXITEMS 48
+#define MAXITEMS 40 /* segment space: see manual */
 struct Item{char name[13];u8 attr;u32 size;u16 date;u16 time;};
 struct Win{
   int used; int type; /*0 folder 1 accessory 2 progman 3 group*/
@@ -32,7 +32,7 @@ static struct Win wins[MAXWIN];
 static struct Item items[MAXWIN][MAXITEMS];
 static int zorder[MAXWIN];
 static int active_win=-1;
-static char notepad_text[2048];
+static char notepad_text[768];
 static char notepad_file[80];
 static int notepad_len=0;
 static int quit_desktop=0;
@@ -44,7 +44,12 @@ static void draw_win_direct(int);
 static void redraw_title(int);
 static void redraw_content(int);
 static void open_window_paint(int,int);
-static void load_folder(int wi);
+static int load_folder(int wi);
+static int dialog(const char*title,const char*msg,int ok_cancel,
+                  char*input,int input_max);
+static const char*dlg_ok_label="OK";
+static const char*dlg_cancel_label="Cancel";
+static int desk_sel=-1; /* selected desktop icon 0=A 1=C 2=Exit 3=Trash */
 static void open_folder(const char*path);
 static void open_accessory(int acc);
 static void close_window(int wi);
@@ -76,29 +81,53 @@ static void sort_items(int wi){
     if(swap){struct Item t=*a;*a=*b;*b=t;}
   }
 }
-static void load_folder(int wi){
+/* Returns 0 ok (empty folder is ok), -1 drive not ready /
+   unreadable. Scan is bounded: a corrupt directory or FAT
+   loop can never spin here. */
+static int load_folder(int wi){
   char pat[96];
   struct Win*w=&wins[wi];
+  int scanned=0,rc=0;
   w->count=0;w->sel=-1;w->scroll=0;
   scopy(pat,w->path);
   if(pat[slen(pat)-1]!='\\')scat(pat,"\\");
   scat(pat,"*.*");
   if(dos_findfirst(pat,0x37)==0){
-    do{
-      if(scmp(dta+30,".")==0||scmp(dta+30,"..")==0)continue;
-      if(dta[21]&0x08)continue;
-      if(w->count<MAXITEMS){
-        struct Item*it=&items[wi][w->count++];
-        scopy(it->name,dta+30);
-        it->attr=dta[21];
-        it->size=*(u32*)(dta+26);
-        it->time=*(u16*)(dta+22);
-        it->date=*(u16*)(dta+24);
+    for(;;){
+      if(++scanned>1024)break;
+      if(scmp(dta+30,".")!=0&&scmp(dta+30,"..")!=0&&!(dta[21]&0x08)){
+        if(w->count<MAXITEMS){
+          struct Item*it=&items[wi][w->count++];
+          scopy(it->name,dta+30);
+          it->attr=dta[21];
+          it->size=*(u32*)(dta+26);
+          it->time=*(u16*)(dta+22);
+          it->date=*(u16*)(dta+24);
+        }
       }
-    }while(dos_findnext()==0);
-  }
+      if(dos_findnext()!=0){
+        if(dos_error()!=18&&w->count==0)rc=-1;
+        break;
+      }
+    }
+  } else if(dos_error()!=18)rc=-1; /* 18 = no files, empty ok */
   sort_items(wi);
   scopy(w->title,w->path);
+  return rc;
+}
+/* Wait (bounded) for the mouse button to come up before disk
+   access on a drive-root open, so INT 13h never runs while the
+   button is held down. Esc cancels. Keyboard opens skip this. */
+static int wait_button_release(void){
+  long start;
+  if(!(mbtn&1))return 1;
+  start=*(long __far*)0x0040006cUL;
+  while(mbtn&1){
+    mouse_poll();
+    if(key_ready()&&((getkey()&0xff)==27))return 0;
+    if(*(long __far*)0x0040006cUL-start>54)break; /* ~3s cap */
+  }
+  return 1;
 }
 static int alloc_window(void){
   int i;
@@ -124,18 +153,47 @@ static void bring_front(int wi){
   active_win=wi;
 }
 static void open_folder(const char*path){
-  int i,wi;
+  int i,wi,is_new=0,root_drive;
+  root_drive=(path[0]&&path[1]==':'&&path[2]=='\\'&&!path[3]);
+  if(root_drive&&!defer_redraw&&!wait_button_release())return;
+  wi=-1;
   for(i=0;i<MAXWIN;i++)
-    if(wins[i].used&&wins[i].type==0&&sicmp(wins[i].path,path)==0){
-      {int pa=active_win;bring_front(i);load_folder(i);
-       open_window_paint(i,pa);return;}
+    if(wins[i].used&&wins[i].type==0&&sicmp(wins[i].path,path)==0){wi=i;break;}
+  if(wi<0){
+    wi=alloc_window();
+    if(wi<0){
+      if(!defer_redraw)
+        dialog("AMDesk","No room for another window.\nClose a window first.",0,NULL,0);
+      return;
     }
-  wi=alloc_window();
-  if(wi<0)return;
-  wins[wi].type=0;
-  scopy(wins[wi].path,path);
-  load_folder(wi);
-  {int pa=active_win;bring_front(wi);open_window_paint(wi,pa);}
+    is_new=1;
+    wins[wi].type=0;
+    scopy(wins[wi].path,path);
+  }
+  for(;;){
+    int rc;
+    if(!defer_redraw)set_hourglass(1);
+    rc=load_folder(wi);
+    if(!defer_redraw)set_hourglass(0);
+    if(rc==0||defer_redraw)break;
+    /* Drive not ready: friendly Retry/Cancel, Esc cancels.
+       Each attempt is bounded in the kernel, never a hang. */
+    snd_error();
+    dlg_ok_label="Retry";dlg_cancel_label="Cancel";
+    rc=dialog(root_drive?"Drive not ready":"Folder",
+      path[0]=='A'?"Drive A: is not ready.\nInsert a disk, then choose\nRetry, or Cancel.":
+      path[0]=='C'?"Drive C: cannot be read.\nChoose Retry, or Cancel.":
+                   "That folder cannot be read.\nChoose Retry, or Cancel.",
+      1,NULL,0);
+    dlg_ok_label="OK";dlg_cancel_label="Cancel";
+    if(!rc){
+      if(is_new){wins[wi].used=0;return;}
+      break; /* keep existing window, shown empty */
+    }
+  }
+  {int pa=active_win;int was_min=wins[wi].min;
+   wins[wi].min=0;bring_front(wi);open_window_paint(wi,pa);
+   if(was_min)redraw_rect(0,SH-70,SW,70);}
 }
 static const char*acc_names[6]={"Calculator","Clock","Calendar","Notepad","Control Panel","Minefield"};
 static const char*group_names[3]={"Main","Accessories","Games"};
@@ -218,7 +276,11 @@ static void close_window(int wi){
       if(wins[zorder[i]].used&&!wins[zorder[i]].min){active_win=zorder[i];break;}
   }
   redraw_rect(ox,oy,ow+5,oh+5); /* exposed region only */
-  if(active_win>=0)redraw_title(active_win);
+  if(active_win>=0){
+    struct Win*aw=&wins[active_win];
+    if(aw->x>=ox+ow+5||aw->x+aw->w<=ox||aw->y>=oy+oh+5||aw->y+19<=oy)
+      redraw_title(active_win);
+  }
 }
 /* ---------- drawing ---------- */
 static void draw_icon_glyph(int x,int y,int kind){
@@ -272,6 +334,10 @@ static void draw_desktop_icons(void){
   draw_text_center(214,SH-18,"AMDos",1,0);
   draw_icon_glyph(SW-48,SH-64,5);
   draw_text_center(SW-32,SH-32,"Trash",1,0);
+  if(desk_sel>=0){
+    int sx=desk_sel==0?8:desk_sel==1?88:desk_sel==2?190:SW-56;
+    rect(sx,SH-68,48,60,1);
+  }
   for(i=0;i<MAXWIN;i++)if(wins[i].used&&wins[i].min){
     int ix=256+slot*80;
     draw_icon_glyph(ix+22,SH-64,wins[i].type==0?0:3);
@@ -759,26 +825,37 @@ static void draw_window(int wi){
 static int clip_hit(int x,int y,int w,int h){
   return x<clip_x1&&x+w>clip_x0&&y<clip_y1&&y+h>clip_y0;
 }
-static void draw_scene(void){
-  int i;
-  if(clip_y1>MENUBAR_H){
-    set_col(TH.desk2,TH.desk);
-    pattern_rect(0,MENUBAR_H,SW,SH-MENUBAR_H,pattern_id);
-    if(clip_hit(SW/2-120,SH/2-140,240,220))draw_wallpaper();
-    if(clip_y1>SH-80)draw_desktop_icons();
+/* Occlusion-aware damaged-region repaint. The damaged rect is
+   split by subtracting covering windows: background is painted
+   only where no window covers it, and each window only where
+   no window above it covers it. Closing/minimising a window
+   therefore repaints just the exposed region, once, instead
+   of sweeping background + every overlapping window over the
+   same pixels. Full redraw is for genuine scene changes. */
+struct DRect{int x,y,w,h;};
+static int rect_subtract(struct DRect*list,int n,int rx,int ry,int rw,int rh){
+  int i=0;
+  while(i<n){
+    struct DRect r=list[i];
+    int ix0=r.x>rx?r.x:rx,iy0=r.y>ry?r.y:ry;
+    int ix1=r.x+r.w<rx+rw?r.x+r.w:rx+rw;
+    int iy1=r.y+r.h<ry+rh?r.y+r.h:ry+rh;
+    if(ix0>=ix1||iy0>=iy1){i++;continue;}
+    /* remove r, add up to 4 strips around the intersection */
+    list[i]=list[--n];
+    if(iy0>r.y&&n<24){list[n].x=r.x;list[n].y=r.y;
+      list[n].w=r.w;list[n].h=iy0-r.y;n++;}
+    if(iy1<r.y+r.h&&n<24){list[n].x=r.x;list[n].y=iy1;
+      list[n].w=r.w;list[n].h=r.y+r.h-iy1;n++;}
+    if(ix0>r.x&&n<24){list[n].x=r.x;list[n].y=iy0;
+      list[n].w=ix0-r.x;list[n].h=iy1-iy0;n++;}
+    if(ix1<r.x+r.w&&n<24){list[n].x=ix1;list[n].y=iy0;
+      list[n].w=r.x+r.w-ix1;list[n].h=iy1-iy0;n++;}
   }
-  for(i=0;i<MAXWIN;i++){
-    int wi=zorder[i];
-    if(wins[wi].used&&!wins[wi].min&&
-       clip_hit(wins[wi].x,wins[wi].y,wins[wi].w+5,wins[wi].h+5))
-      draw_window(wi);
-  }
-  if(clip_y0<MENUBAR_H)draw_menubar();
-  if(open_menu>=0&&clip_hit(menu_ax,menu_ay,260,220))draw_menu(open_menu);
+  return n;
 }
-/* Repaint only a damaged rectangle (clipped scene). Full
-   redraw is reserved for genuine scene changes. */
 static void redraw_rect(int x,int y,int w,int h){
+  struct DRect dmg[24];int nd,i,j;
   if(defer_redraw)return;
   if(x<0){w+=x;x=0;}
   if(y<0){h+=y;y=0;}
@@ -786,8 +863,56 @@ static void redraw_rect(int x,int y,int w,int h){
   if(y+h>SH)h=SH-y;
   if(w<=0||h<=0)return;
   cursor_hide();
-  clip_x0=x;clip_y0=y;clip_x1=x+w;clip_y1=y+h;
-  draw_scene();
+  /* background: damage minus every visible window */
+  dmg[0].x=x;dmg[0].y=y;dmg[0].w=w;dmg[0].h=h;nd=1;
+  for(i=0;i<MAXWIN;i++){
+    struct Win*ww=&wins[i];
+    if(ww->used&&!ww->min)
+      nd=rect_subtract(dmg,nd,ww->x,ww->y,ww->w+5,ww->h+5);
+  }
+  if(y<MENUBAR_H)nd=rect_subtract(dmg,nd,0,0,SW,MENUBAR_H);
+  for(i=0;i<nd;i++){
+    clip_x0=dmg[i].x;clip_y0=dmg[i].y;
+    clip_x1=dmg[i].x+dmg[i].w;clip_y1=dmg[i].y+dmg[i].h;
+    if(clip_y1>MENUBAR_H){
+      set_col(TH.desk2,TH.desk);
+      pattern_rect(0,MENUBAR_H,SW,SH-MENUBAR_H,pattern_id);
+      if(clip_hit(SW/2-120,SH/2-140,240,220))draw_wallpaper();
+      if(clip_y1>SH-80)draw_desktop_icons();
+    }
+  }
+  /* windows bottom-to-top, each minus windows above it */
+  for(i=0;i<MAXWIN;i++){
+    int wi=zorder[i];struct Win*ww=&wins[wi];
+    int ix0,iy0,ix1,iy1;
+    if(!ww->used||ww->min)continue;
+    ix0=ww->x>x?ww->x:x;iy0=ww->y>y?ww->y:y;
+    ix1=ww->x+ww->w+5<x+w?ww->x+ww->w+5:x+w;
+    iy1=ww->y+ww->h+5<y+h?ww->y+ww->h+5:y+h;
+    if(ix0>=ix1||iy0>=iy1)continue;
+    dmg[0].x=ix0;dmg[0].y=iy0;dmg[0].w=ix1-ix0;dmg[0].h=iy1-iy0;nd=1;
+    for(j=i+1;j<MAXWIN;j++){
+      struct Win*ab=&wins[zorder[j]];
+      if(ab->used&&!ab->min)
+        nd=rect_subtract(dmg,nd,ab->x,ab->y,ab->w+5,ab->h+5);
+    }
+    for(j=0;j<nd;j++){
+      clip_x0=dmg[j].x;clip_y0=dmg[j].y;
+      clip_x1=dmg[j].x+dmg[j].w;clip_y1=dmg[j].y+dmg[j].h;
+      draw_window(wi);
+    }
+  }
+  if(y<MENUBAR_H){
+    clip_x0=x;clip_y0=y;clip_x1=x+w;
+    clip_y1=y+h<MENUBAR_H?y+h:MENUBAR_H;
+    draw_menubar();
+  }
+  if(open_menu>=0&&clip_hit(menu_ax,menu_ay,260,220)){
+    clip_x0=x;clip_y0=y;clip_x1=x+w;clip_y1=y+h;
+    if(clip_hit(menu_ax,menu_ay,menu_width(open_menu)+4,
+                menu_height(open_menu)+4))
+      draw_menu(open_menu);
+  }
   clip_x0=0;clip_y0=0;clip_x1=SW;clip_y1=SH;
   cursor_show();
 }
@@ -895,10 +1020,10 @@ static int dialog(const char*title,const char*msg,int ok_cancel,
     draw_text(x+22,y+h-66,input,1,0);
   }
   rect(x+w-190,y+h-36,80,24,1);
-  draw_text_center(x+w-150,y+h-31,"OK",1,0);
+  draw_text_center(x+w-150,y+h-31,dlg_ok_label,1,0);
   if(ok_cancel){
     rect(x+w-96,y+h-36,80,24,1);
-    draw_text_center(x+w-56,y+h-31,"Cancel",1,0);
+    draw_text_center(x+w-56,y+h-31,dlg_cancel_label,1,0);
   }
   cursor_show();
   for(;;){
@@ -1390,7 +1515,12 @@ static void minimise_window(int wi){
       if(wins[zorder[i]].used&&!wins[zorder[i]].min){active_win=zorder[i];break;}
   }
   redraw_rect(ox,oy,ow+5,oh+5);
-  redraw_rect(0,SH-70,SW,70); /* new minimised icon */
+  {int i,slot=0;
+   for(i=0;i<MAXWIN;i++)if(wins[i].used&&wins[i].min){
+     if(i==wi)break;slot++;
+   }
+   redraw_rect(252+slot*80,SH-70,88,70); /* just the new icon */
+  }
   if(active_win>=0)redraw_title(active_win);
 }
 static void maximise_toggle(int wi){
@@ -1607,6 +1737,12 @@ static void ctx_open_at(int x,int y){
   }
   ctx_open(1,x,y,-1,-1);
 }
+static void desk_select(int n){
+  int old=desk_sel;desk_sel=n;
+  if(old>=0&&old!=n)
+    redraw_rect(old==0?4:old==1?84:old==2?186:SW-60,SH-70,56,70);
+  redraw_rect(n==0?4:n==1?84:n==2?186:SW-60,SH-70,56,70);
+}
 static void handle_click(int x,int y,int dbl){
   int wi;
   /* context menu: click item or click away to dismiss */
@@ -1669,15 +1805,23 @@ static void handle_click(int x,int y,int dbl){
     /* desktop icons along the bottom */
     if(y>=SH-68&&y<SH-8){
       int i,slot=0;
-      if(x>=8&&x<56){if(dbl)open_folder("A:\\");return;}
-      if(x>=88&&x<136){if(dbl)open_folder("C:\\");return;}
+      if(x>=8&&x<56){
+        if(dbl){desk_sel=0;open_folder("A:\\");}
+        else if(desk_sel!=0)desk_select(0);
+        return;}
+      if(x>=88&&x<136){
+        if(dbl){desk_sel=1;open_folder("C:\\");}
+        else if(desk_sel!=1)desk_select(1);
+        return;}
       if(x>=190&&x<238){
         if(dbl)quit_desktop=1;
+        else if(desk_sel!=2)desk_select(2);
         return;
       }
       if(x>=SW-56&&x<SW-8){
-        info_dialog("Trash","Drag files here to delete them.\n"
+        if(dbl)info_dialog("Trash","Drag files here to delete them.\n"
           "Deleted files are removed\nimmediately after confirmation.");
+        else if(desk_sel!=3)desk_select(3);
         return;
       }
       for(i=0;i<MAXWIN;i++)if(wins[i].used&&wins[i].min){
@@ -1691,6 +1835,8 @@ static void handle_click(int x,int y,int dbl){
       }
     }
     {int pa=active_win;active_win=-1;
+     if(desk_sel>=0){int old=desk_sel;desk_sel=-1;
+       redraw_rect(old==0?4:old==1?84:old==2?186:SW-60,SH-70,56,70);}
      if(pa>=0)redraw_title(pa);
      return;}
   }
@@ -2164,9 +2310,9 @@ int main(void){
         } else if(a==8){
           if(notepad_len>0)notepad_text[--notepad_len]=0;
         } else if(a==13){
-          if(notepad_len<2000){notepad_text[notepad_len++]='\n';
+          if(notepad_len<720){notepad_text[notepad_len++]='\n';
             notepad_text[notepad_len]=0;}
-        } else if(a>=32&&notepad_len<2000){
+        } else if(a>=32&&notepad_len<720){
           notepad_text[notepad_len++]=(char)a;
           notepad_text[notepad_len]=0;
         }

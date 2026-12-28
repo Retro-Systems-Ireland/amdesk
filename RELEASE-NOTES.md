@@ -2,6 +2,20 @@
 
 **AMDesk 1.0 by Steve O'Doherty - Retro Systems Ireland © 2026**
 
+
+## Fix update (same version, rebuilt)
+
+- Drive icons: single-click selects, double-click opens.
+  Opening A:/C: waits for the mouse button to be released,
+  shows an hourglass while reading, and a drive that is not
+  ready gives a Retry/Cancel dialog (Esc cancels) instead of
+  appearing to hang. Directory/FAT scans are bounded in the
+  kernel, so a corrupt disk cannot loop forever.
+- Closing or minimising a window repaints only the exposed
+  region, once (occlusion-aware), not every window.
+- Folder windows show up to 40 items; Notepad about 700 bytes
+  (desktop segment space).
+
 *Built for Amstrad Systems*
 
 First public release of AMDesk 1.0, a clean-room graphical
