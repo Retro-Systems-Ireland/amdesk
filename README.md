@@ -1,6 +1,6 @@
 # AMDesk 1.0
 
-![AMDesk logo](dist/amdesk-logo.png)
+![AMDesk logo](screenshots/amdesk-logo.png)
 
 **AMDesk 1.0 by Steve O'Doherty - Retro Systems Ireland © 2026**
 
