@@ -1,0 +1,140 @@
+Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/12/26 20:49:10
+Executable Image: amdesk.com
+creating a RAW Binary Image executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          00005940             00008c3c
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_TEXT                  CODE           AUTO           00000100        00005835
+ZZPAD                  CODE           AUTO           00005940        00000000
+CONST                  DATA           DGROUP         00005940        000007a2
+CONST2                 DATA           DGROUP         000060e2        00000100
+_DATA                  DATA           DGROUP         000061e2        00000061
+_BSS                   BSS            DGROUP         00006244        00008338
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: crt0.obj(crt0.obj)
+00000100*      _start
+00000110       _int21
+0000018f       _int10
+0000020e       _int16
+0000028d*      _int13
+0000030c       _int33
+0000038b*      _int25
+0000040b*      _int26
+0000048b       __U4M
+000004ae       __U4D
+000004da       __I4M
+000004dc       __I4D
+Module: desktop.obj(desktop.obj)
+00004317       main_
+Module: mouse.obj(mouse.obj)
+00004b9a       _amstrad_mouse_install
+00004bbf       _amstrad_mouse_remove
+00006242       _am_btn_state
+Module: lib.obj(lib.obj)
+0000d498       _dta
+00004c17       _inp_
+00004c22       _outp_
+00004c2e       _my_ds
+00004c31+      _upc
+00004c46       _slen
+00004c58       _scopy
+00004c6f       _scat
+00004c8e       _scmp
+00004cb3       _sicmp
+00004d03       _snicmp
+00004d75       _memcpy
+00004d96       _memset
+00004db2*      _memcmp
+00004de1       _strchr_
+00004dfd*      _atoi_
+00004e4d+      _peekb
+00004e5b*      _pokeb
+00004e6c*      _peekw
+00004e7a*      _pokew
+00004e8b       _far_memcpy
+00004eb2*      _far_memset
+00004eeb+      _putc_
+00004f1e       _puts_
+00004fd2       _printf_
+000051ab       _getkey
+000051c1       _key_ready
+000051e2*      _cmdtail
+00005242*      _parse_args
+000052ac       _dos_open
+000052dc       _dos_create
+0000530f       _dos_close
+0000533b       _dos_read
+00005374       _dos_write
+000053ad*      _dos_seek
+000053ef       _dos_delete
+0000541b       _dos_mkdir
+00005447       _dos_rmdir
+00005473       _dos_rename
+000054a5*      _dos_chdir
+000054d1*      _dos_getcwd
+000054eb*      _dos_getdrive
+00005504*      _dos_setdrive
+00005520       _dos_set_dta
+0000552e       _dos_findfirst
+0000556a       _dos_findnext
+00005595       _dos_exec
+00005627*      _dos_exitcode
+00005633*      _dos_alloc
+0000565f*      _dos_free
+0000568b+      _dos_resize
+000056bd       _shrink_self
+000056cf       _dos_diskfree
+0000573a       _dos_datetime
+000057a5       _dos_setdate
+000057c8       _dos_settime
+000057f0*      _file_exists
+0000580d*      _file_size
+00005831       _copy_file
+000058ae       _text_mode
+000058c2       _cls_
+000058f1+      _gotoxy
+00005913*      _cursor_off
+00005924*      _cursor_on
+Warning! W1014: stack segment not found
+Warning! W1023: no starting address found, using 00000100
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  1000 (4096.)
+Memory size:  e47c (58492.)
+Entry point address: 00000100
+Link time: 00:00.89

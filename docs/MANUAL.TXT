@@ -1,0 +1,256 @@
+AMDesk 1.0 Manual
+====================
+AMDesk 1.0 by Steve O'Doherty - Retro Systems Ireland (C) 2026
+Open source software - GNU GPLv3 (GPL-3.0-only)
+
+1. WHAT IT IS
+-------------
+A DOS-compatible kernel and shell plus a GEM-comparable
+graphical desktop, written clean-room for the Amstrad
+PC1640. 8086 code only, 640K, monochrome graphics (Hercules
+720x348 on PC-MD, EGA 640x350 on ECD - auto-detected),
+built-in Amstrad mouse driver (quadrature counters on ports
+78h/7Ah, buttons via INT 6), serial mouse and keyboard
+fallbacks. It runs DOS .COM/.EXE programs, batch files and
+INT 21h programs. It does not run GEM .APP programs.
+
+2. BOOTING
+----------
+Floppy: boot the 720K setup disk, or 360K Disk 1,
+choose from the menu. A 360K install prompts for Disk 2
+(insert Setup Disk 2 in drive A:, press Enter; a
+wrong disk is rejected by its DISK2.TAG file, Esc
+cancels). Setup only reports success after every file
+is copied and the installed tree verified.
+Completing a partial (1.0) install: boot C:, exit the
+desktop to AMDos, put Setup Disk 2 in drive A:, run
+A:\COMPLETE. It copies only missing files, verifies
+sizes, preserves settings, and never formats.
+Hard disk: after installation, remove the setup disk and
+boot from C:. Depending on the startup choice made in
+setup, you get the desktop or an AMDos prompt. From the prompt,
+type AMDESK for the desktop. In the desktop, Ctrl+Q or
+Desk > Exit to DOS returns to the prompt.
+
+CONFIG.SYS lines understood: FILES, BUFFERS, BREAK, STACKS,
+LASTDRIVE, SHELL, DEVICE (accepted; drivers are built in),
+SET. AUTOEXEC.BAT runs at boot.
+
+3. DESKTOP
+AMDesk 1.0 is the desktop; AMDos 1.0 is the DOS
+underneath (banner and VER say so). The kernel file
+keeps the name AMDESK.SYS so existing installs upgrade
+in place with COMPLETE. On start a graphical splash
+shows the AMDesk logo, "Built for Amstrad Systems" and
+the copyright line while the desktop loads; any key or
+click skips it. The text checkpoints before graphics
+mode and Shift-skip to AMDos are unchanged. Wallpaper:
+centred logo, "Built for Amstrad Systems", dithered grey.
+Program Manager is the main window, with Main,
+Accessories and Games group icons. Double-click a group
+to open it, double-click a program icon to run it:
+Main has File Manager, Control Panel, AMDos Prompt and
+Setup; Accessories has Calculator, Clock, Calendar,
+Notepad and Editor; Games has Minefield.
+Windows have bevelled borders, centred titles, a
+system-menu box (Restore/Minimise/Maximise/Close),
+minimise/maximise arrows and a menu bar.
+Minimised windows become icons along the bottom of the
+desktop, beside the A:, C:, "Exit to AMDos" and Trash
+icons. Double-click "Exit to AMDos" (or arrow to it and
+double-Enter) to leave the desktop; Ctrl+Q and the Desk
+menu exit work too. An hourglass pointer shows while a
+program launches.
+----------
+Menu bar: Desk / File / View / Options. Menus open on
+click and follow the mouse; F10 opens them from keyboard.
+Drive icons A: and C: and a Trash can sit on the desktop.
+Double-click a drive or folder to open it, a program to run
+it full-screen (you return to the desktop afterwards), a
+text file to open it in Notepad.
+
+Windows overlap, drag by the title bar, resize by the
+bottom-right corner, close with the top-left box, maximise
+with the top-right box. Scroll bars work by arrows, track
+clicks and thumb position. View menu: icon/text view and
+sort by name/size/date/type.
+
+Drag a file between windows to copy it. Drag it to the
+Trash to delete it (with confirmation). File menu: Open,
+New Folder, Rename, Duplicate, Delete, Show Info, Format
+Disk, Disk Info.
+
+Desk accessories: Calculator, Clock, Calendar, Notepad
+(Ctrl+S saves), Control Panel (desktop pattern, mouse
+speed, date/time, display, colour theme, sound on/off). Settings are saved in
+C:\AMDESK\AMDESK.INI, a plain text file you can hand-edit:
+  PATTERN=0..7
+  MOUSE_SPEED=1..5
+  VIEW=ICONS or TEXT
+  SORT=NAME, SIZE, DATE or TYPE
+  DISPLAY=AUTO, HERCULES, EGA or CGA
+  THEME=TEAL, BLUE, PUNCH, GREEN or AMBER
+  SOUND=ON or OFF
+Colour themes (Control Panel, applied live): Classic Teal
+(default on colour: teal desktop, navy titles, grey windows),
+Amstrad Blue, CGA Punch (black/cyan/magenta), Mono Green and
+Mono Amber. EGA colour (PC-ECD) shows full 16-colour themes;
+CGA 640x200 shows a two-tone version in the theme foreground
+colour; Hercules mono is unchanged. Splash and wallpaper
+logo follow the theme.
+Sound: PC speaker startup chime (original C-E-G-C arpeggio,
+about 1.2s), short soft menu/click/Calculator ticks
+(700-900Hz, 15-25ms) and short error beeps.
+SOUND=OFF in AMDESK.INI or the Control Panel toggle silences
+them. BEEP at the AMDos prompt tests the speaker.
+Display types (setup menu 7, Control Panel, or switches
+AMDESK /H, /E, /C):
+  Hercules/MDA mono 720x348 - PC-MD monitor. The PC1640
+    DIP switches set for the mono monitor (MDTEXT: SW1
+    off, SW2 off, SW3 on, SW4 off, SW5 on) make it a
+    Hercules/MDA machine (BIOS mode 7); EGA graphics
+    modes never display in that setting.
+  EGA colour 640x350 - PC-ECD monitor. (MDMONO, the
+    mono DIP setting with SW5 off, is not the colour
+    path; PC-MD owners should use Hercules.)
+  CGA 640x200 - PC-CD monitor.
+AUTO detects from the BIOS mode and equipment word.
+Check the DIP switch table for your monitor before
+changing switches. MODETST stage 4 tests Hercules
+(MODETST /H runs that stage only), stage 5 tests CGA.
+
+Keyboard: arrows move the pointer, Enter clicks (double
+Enter opens), Esc closes menu/window, Tab switches window,
+F1 help, Ctrl+Q exits.
+Right-click (Amstrad right button, F9 or Shift+F10) opens a
+context menu: on the desktop (Program Manager, Control
+Panel/themes, Sound on/off, Exit to AMDos), on a file or
+icon (Open, Delete to Trash, Properties - system files
+cannot be deleted this way), or on a window title
+(Restore, Minimise, Maximise, Close). Arrow keys + Enter
+choose; Esc or clicking elsewhere dismisses it.
+
+PC1512: supported (8086, 512K base or 640K upgraded).
+Use the CGA display type (auto-detected) for 640x200
+two-tone desktop on CM colour or MM mono monitors, the
+Amstrad mouse, and the 360K setup disks. Memory: AMDos
+kernel area about 148K, shell about 32K, desktop about
+68K, leaving roughly 220K or more for DOS programs on a
+512K machine. Control Panel is compact at CGA height
+(date/time buttons omitted there). Folder windows show
+up to 48 items; Notepad holds about 2K of text.
+
+4. DOS COMMANDS
+---------------
+Internal: DIR [/W] [/A], COPY, DEL, REN, MD, RD, CD, TYPE,
+CLS, VER, DATE, TIME, VOL, SET, PATH, PROMPT, ECHO, PAUSE,
+REM, GOTO, IF, FOR, CALL, SHIFT, EXIT, HELP, REBOOT.
+External (in C:\AMDESK): AMDESK (desktop), EDIT, FORMAT,
+FDISK, CHKDSK, ATTRIB, TREE, FIND, SORT, FC, MORE, MEM,
+SYS, LABEL, COMMAND, SETUP, COMPLETE, MODETST,
+BOOTFIX,
+HELLO.COM, HELLO.EXE.
+
+Batch files support %1..%9, %*, %VAR%, ERRORLEVEL, IF EXIST,
+IF ERRORLEVEL, string comparison, FOR, CALL, SHIFT, GOTO
+labels, @ echo suppression. Redirection > and >>, input <,
+and pipes | are supported. Command history: up/down arrows
+at the prompt.
+
+EDIT: full-screen editor. Arrows, PgUp/PgDn, Home/End,
+Del, Backspace, F2 saves, Esc exits (asks if modified).
+
+FORMAT drive: [/V:label] - formats 720K floppy or the C:
+partition, with warnings. FDISK [/STATUS] - shows or
+creates one active partition (erases the disk). SYS drive:
+transfers AMDESK.SYS and boot code. CHKDSK is read-only.
+
+5. PROGRAMMERS
+--------------
+INT 21h subset: console I/O, file open/create/read/write/
+close/seek, find first/next with DTA, directories, rename,
+delete, attributes, date/time, version (reports DOS 5.0),
+EXEC .COM/.EXE with PSP, command tail, environment and exit
+codes, memory alloc/free/resize, disk free space, get/set
+drive and current directory, IOCTL basics, FCB basics.
+INT 25h/26h absolute sector read/write. Programs load in
+conventional memory above the kernel; largest free block is
+about 500K on a 640K machine.
+
+6. LIMITS - HONEST LIST
+-----------------------
+- Tested in QEMU (i386/486, VGA mode 0Fh). The Amstrad
+  mouse quadrature/buttons, monitor timings and hard-disk
+  boot behaviour can only be proven on the real
+  PC1640. If the mouse does not move, use the keyboard and
+  report it; the driver polls ports 78h/7Ah and hooks INT 6.
+- Boot code uses 16-bit LBA: disks/partitions must lie
+  within roughly the first 33 MB.
+- One floppy drive (A:, B: aliases A:) and one hard disk
+  partition (C:). FAT12 floppies, FAT16 hard disk.
+- No network, no CD-ROM, no sound, no GEM .APP support.
+- CHKDSK reports but does not repair.
+
+7. TROUBLESHOOTING BY EARLIEST SYMPTOM
+--------------------------------------
+Nothing boots from drive A:: check the setup disk is in
+the drive, the PC1640 boot order/drive switch, and that
+the disk is the 720K or 360K Disk 1 image.
+"No AMDESK.SYS!": the boot disk is damaged or the wrong
+disk; write the image to a fresh floppy disk.
+Blank screen booting from C:: note the last text seen.
+"AMDesk MBR", "AMDesk..." and the kernel banner are
+checkpoints. No text at all = boot device/MBR/VBR:
+boot Setup Disk 1, choose menu 6 (BOOTFIX) - it
+inspects geometry/partition/VBR/kernel and, only on
+typed YES, rewrites MBR+VBR code without erasing C:.
+Banner then blank = desktop graphics/hang: hold Shift
+at boot to skip AUTOEXEC to the DOS prompt, run
+MODETST (staged mode/plane/Hercules tests) and AMDESK /D
+(stage checkpoints) or AMDESK /K (keyboard only, no
+mouse probe), and report the last stage seen.
+Desktop black/garbled: Ctrl+Q exits to AMDos.
+Mouse dead: keyboard fallback works (arrows + Enter);
+check the mouse is in the Amstrad mouse port (it is not a
+serial or PS/2 mouse and no other mouse fits that port).
+Install copy errors: setup now names the failed file and
+does not claim success. Reboot from the setup disk and install
+again, or boot C: and run A:\COMPLETE from Disk 2 to
+copy only what is missing.
+Boots from A: after install: remove the setup disk and check
+boot order; the installer reminds you at the end.
+
+7. GRAPHICAL SETUP WIZARD
+--------------------------
+Setup Disk 1 boots into a graphical wizard: welcome,
+scrollable licence (Accept required to install, Decline
+exits Setup safely, Full Text shows the whole GPLv3),
+options (display, theme, boot default, sound), typed-YES
+erase warning with Cancel default, progress bar, Disk 2
+swap prompt and completion screen. Mouse or Tab/arrows/
+Enter/Esc. Text Setup button, Esc on the welcome screen,
+or SETUP /T gives the text menu; graphics failure falls
+back to text automatically.
+
+8. LICENCE
+----------
+GPL-3.0-only, with an additional attribution term under
+GPLv3 section 7(b): forks/modified versions must preserve
+the copyright notices and display 'Based on AMDesk by
+Steve O'Doherty - Retro Systems Ireland' in the About
+screen and documentation, must not imply endorsement,
+and should use a different name. Full text in LICENSE.TXT. Source code is in
+the zip under src/, build scripts under build/. Build with
+OpenWatcom (wcc -0 for 8086) and NASM: python3 build/build.py
+
+9. ROADMAP
+----------
+Planned for a future release (AMDesk 1.1 / VGA edition):
+a VGA/SVGA 256-colour display backend (Mode 13h 320x200
+and VESA 640x480x256) with 256-colour themes, wallpaper
+and icons, for VGA-equipped machines: a PC1640 with an
+ISA VGA card fitted and the onboard graphics disabled,
+later Amstrads (PC2086/2286/2386), and generic VGA PCs.
+Native Hercules/EGA/CGA cannot do 256 colours (EGA
+shows 16 colours at once from a palette of 64), so this
+needs VGA hardware, not just software.

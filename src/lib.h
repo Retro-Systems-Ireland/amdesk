@@ -1,0 +1,87 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef AMDESK_LIB_H
+#define AMDESK_LIB_H
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned long u32;
+typedef signed char s8;
+typedef short s16;
+typedef long s32;
+#ifndef NULL
+#define NULL ((void*)0)
+#endif
+struct Regs { u16 ax,bx,cx,dx,si,di,bp,ds,es,flags; };
+void int21(struct Regs*r);
+void int10(struct Regs*r);
+void int16(struct Regs*r);
+void int13(struct Regs*r);
+void int25(struct Regs*r);
+void int26(struct Regs*r);
+void int33(struct Regs*r);
+void int19_(struct Regs*r);
+int slen(const char*s);
+void scopy(char*d,const char*s);
+void scat(char*d,const char*s);
+int scmp(const char*a,const char*b);
+int sicmp(const char*a,const char*b);
+int snicmp(const char*a,const char*b,int n);
+void *memcpy(void*d,const void*s,unsigned n);
+void *memset(void*d,int v,unsigned n);
+int memcmp(const void*a,const void*b,unsigned n);
+void memmove_(int dst,int src,int n);
+char *strchr_(const char*s,int c);
+int atoi_(const char*s);
+int upc(int c);
+u8 peekb(u16 seg,u16 off);
+void pokeb(u16 seg,u16 off,u8 v);
+u16 peekw(u16 seg,u16 off);
+void pokew(u16 seg,u16 off,u16 v);
+void far_memcpy(u16 dseg,u16 doff,u16 sseg,u16 soff,u16 n);
+void far_memset(u16 seg,u16 off,u8 v,u16 n);
+u16 my_ds(void);
+void putc_(char c);
+void puts_(const char*s);
+void printf_(const char*fmt,...);
+int getkey(void);
+int key_ready(void);
+char *cmdtail(void);
+int parse_args(char*buf,char**argv,int max);
+int dos_open(const char*path,int mode);
+int dos_create(const char*path);
+int dos_close(int h);
+int dos_read(int h,void*buf,int n);
+int dos_write(int h,const void*buf,int n);
+long dos_seek(int h,long off,int whence);
+int dos_delete(const char*path);
+int dos_mkdir(const char*path);
+int dos_rmdir(const char*path);
+int dos_rename(const char*o,const char*n);
+int dos_chdir(const char*path);
+void dos_getcwd(int drv,char*buf);
+int dos_getdrive(void);
+void dos_setdrive(int d);
+void dos_set_dta(void*p);
+int dos_findfirst(const char*path,int attr);
+int dos_findnext(void);
+extern char dta[64];
+int dos_exec(const char*path,const char*tail);
+int dos_exitcode(void);
+u16 dos_alloc(u16 paras);
+int dos_free(u16 seg);
+int dos_resize(u16 seg,u16 paras);
+void shrink_self(u16 paras);
+int dos_diskfree(int drv,u32*total,u32*freeb);
+void dos_datetime(int*y,int*mo,int*d,int*h,int*mi,int*s);
+void dos_setdate(int y,int mo,int d);
+void dos_settime(int h,int mi,int s);
+int file_exists(const char*path);
+long file_size(const char*path);
+int copy_file(const char*src,const char*dst);
+void text_mode(void);
+void cls_(void);
+void gotoxy(int x,int y);
+void cursor_off(void);
+void cursor_on(void);
+int inp_(int port);
+void outp_(int port,int v);
+#endif

@@ -1,0 +1,138 @@
+Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/12/28 19:07:09
+Executable Image: edit.com
+creating a RAW Binary Image executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          000018c0             0000923e
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_TEXT                  CODE           AUTO           00000100        000017c0
+ZZPAD                  CODE           AUTO           000018c0        00000000
+CONST                  DATA           DGROUP         000018c0        00000082
+CONST2                 DATA           DGROUP         00001942        00000000
+_DATA                  DATA           DGROUP         00001942        00000008
+_BSS                   BSS            DGROUP         0000194a        000091b4
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: crt0.obj(crt0.obj)
+00000100*      _start
+00000110       _int21
+00000190       _int10
+00000210       _int16
+00000290*      _int13
+00000310*      _int33
+00000390*      _int19_
+00000410*      _int25
+00000490*      _int26
+00000510       __U4M
+00000533       __U4D
+0000055f*      __I4M
+00000561*      __I4D
+Module: edit.obj(edit.obj)
+0000058e+      _memmove_
+000008dc       main_
+Module: lib.obj(lib.obj)
+00009a1a+      _dta
+00000ba2*      _inp_
+00000bad*      _outp_
+00000bb9       _my_ds
+00000bbc       _upc
+00000bd1       _slen
+00000be3       _scopy
+00000bfa*      _scat
+00000c19*      _scmp
+00000c3e*      _sicmp
+00000c8e*      _snicmp
+00000d00       _memcpy
+00000d21       _memset
+00000d3d*      _memcmp
+00000d6c*      _strchr_
+00000d88*      _atoi_
+00000dd8+      _peekb
+00000de6*      _pokeb
+00000df7*      _peekw
+00000e05*      _pokew
+00000e16*      _far_memcpy
+00000e3d*      _far_memset
+00000e76+      _putc_
+00000ea9       _puts_
+00000f5d*      _printf_
+00001136       _getkey
+0000114c*      _key_ready
+0000116d       _cmdtail
+000011cd*      _parse_args
+00001237       _dos_open
+00001267       _dos_create
+0000129a       _dos_close
+000012c6       _dos_read
+000012ff       _dos_write
+00001338*      _dos_seek
+0000137a*      _dos_delete
+000013a6*      _dos_mkdir
+000013d2*      _dos_rmdir
+000013fe*      _dos_rename
+00001430*      _dos_chdir
+0000145c*      _dos_getcwd
+00001476*      _dos_getdrive
+0000148f*      _dos_setdrive
+000014ab+      _dos_set_dta
+000014b9+      _dos_findfirst
+000014f5*      _dos_findnext
+00001520*      _dos_exec
+000015b2*      _dos_exitcode
+000015be*      _dos_alloc
+000015ea*      _dos_free
+00001616+      _dos_resize
+00001648*      _shrink_self
+0000165a*      _dos_diskfree
+000016c5*      _dos_datetime
+00001730*      _dos_setdate
+00001753*      _dos_settime
+0000177b*      _file_exists
+00001798*      _file_size
+000017bc*      _copy_file
+00001839*      _text_mode
+0000184d       _cls_
+0000187c       _gotoxy
+0000189e*      _cursor_off
+000018af*      _cursor_on
+Warning! W1014: stack segment not found
+Warning! W1023: no starting address found, using 00000100
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  1000 (4096.)
+Memory size:  a9fe (43518.)
+Entry point address: 00000100
+Link time: 00:00.17

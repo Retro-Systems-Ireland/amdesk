@@ -1,0 +1,138 @@
+Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/12/28 19:07:10
+Executable Image: hello.exe
+creating a DOS executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          011d:0000            000019cc
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_TEXT                  CODE           AUTO           0000:0000       000011ca
+ZZPAD                  CODE           AUTO           0000:11d0       00000000
+CONST                  DATA           DGROUP         011d:0000       00000067
+CONST2                 DATA           DGROUP         0123:0008       00000000
+_DATA                  DATA           DGROUP         0123:0008       00000000
+_BSS                   BSS            DGROUP         0123:0008       00001164
+STACK                  STACK          DGROUP         0239:000c       00000800
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: crt0_exe.obj(crt0_exe.obj)
+0000:0000*     _start
+Module: hello.obj(hello.obj)
+0000:0011      main_
+Module: lib.obj(lib.obj)
+011d:00e8+     _dta
+0000:002e*     _inp_
+0000:0039*     _outp_
+0000:0045*     _my_ds
+0000:0048+     _upc
+0000:005d+     _slen
+0000:006f*     _scopy
+0000:0086*     _scat
+0000:00a5*     _scmp
+0000:00ca*     _sicmp
+0000:011a*     _snicmp
+0000:018c*     _memcpy
+0000:01ad+     _memset
+0000:01c9*     _memcmp
+0000:01f8*     _strchr_
+0000:0214*     _atoi_
+0000:0264+     _peekb
+0000:0272*     _pokeb
+0000:0283*     _peekw
+0000:0291*     _pokew
+0000:02a2*     _far_memcpy
+0000:02c9*     _far_memset
+0000:0302+     _putc_
+0000:0335      _puts_
+0000:03e9*     _printf_
+0000:05c2*     _getkey
+0000:05d8*     _key_ready
+0000:05f9*     _cmdtail
+0000:0659*     _parse_args
+0000:06c3+     _dos_open
+0000:06f3+     _dos_create
+0000:0726+     _dos_close
+0000:0752+     _dos_read
+0000:078b+     _dos_write
+0000:07c4*     _dos_seek
+0000:0806*     _dos_delete
+0000:0832*     _dos_mkdir
+0000:085e*     _dos_rmdir
+0000:088a*     _dos_rename
+0000:08bc*     _dos_chdir
+0000:08e8*     _dos_getcwd
+0000:0902*     _dos_getdrive
+0000:091b*     _dos_setdrive
+0000:0937+     _dos_set_dta
+0000:0945+     _dos_findfirst
+0000:0981*     _dos_findnext
+0000:09ac*     _dos_exec
+0000:0a3e*     _dos_exitcode
+0000:0a4a*     _dos_alloc
+0000:0a76*     _dos_free
+0000:0aa2+     _dos_resize
+0000:0ad4*     _shrink_self
+0000:0ae6*     _dos_diskfree
+0000:0b51*     _dos_datetime
+0000:0bbc*     _dos_setdate
+0000:0bdf*     _dos_settime
+0000:0c07*     _file_exists
+0000:0c24*     _file_size
+0000:0c48*     _copy_file
+0000:0cc5*     _text_mode
+0000:0cd9*     _cls_
+0000:0d08+     _gotoxy
+0000:0d2a*     _cursor_off
+0000:0d3b*     _cursor_on
+Module: crt0_exe_ints.obj(crt0_exe_ints.obj)
+0000:0d4c      _int21
+0000:0dcc      _int10
+0000:0e4c      _int16
+0000:0ecc*     _int13
+0000:0f4c*     _int33
+0000:0fcc*     _int19_
+0000:104c*     _int25
+0000:10cc*     _int26
+0000:114c      __U4M
+0000:116f      __U4D
+0000:119b*     __I4M
+0000:119d*     __I4D
+Warning! W1023: no starting address found, using 0000:0000
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  0800 (2048.)
+Memory size:  2b9c (11164.)
+Entry point address: 0000:0000
+Link time: 00:00.63

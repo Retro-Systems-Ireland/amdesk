@@ -1,0 +1,137 @@
+Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/12/28 12:34:52
+Executable Image: vidtest.com
+creating a RAW Binary Image executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          00001650             000020a0
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_TEXT                  CODE           AUTO           00000100        00001545
+ZZPAD                  CODE           AUTO           00001650        00000000
+CONST                  DATA           DGROUP         00001650        0000013c
+CONST2                 DATA           DGROUP         0000178c        00000000
+_DATA                  DATA           DGROUP         0000178c        00000000
+_BSS                   BSS            DGROUP         0000178c        00001f64
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: crt0.obj(crt0.obj)
+00000100*      _start
+00000110       _int21
+00000190       _int10
+00000210       _int16
+00000290*      _int13
+00000310*      _int33
+00000390*      _int19_
+00000410*      _int25
+00000490*      _int26
+00000510       __U4M
+00000533       __U4D
+0000055f*      __I4M
+00000561*      __I4D
+Module: vidtest.obj(vidtest.obj)
+000005c4       main_
+Module: lib.obj(lib.obj)
+0000260c+      _dta
+00000927       _inp_
+00000932       _outp_
+0000093e       _my_ds
+00000941+      _upc
+00000956+      _slen
+00000968*      _scopy
+0000097f*      _scat
+0000099e*      _scmp
+000009c3*      _sicmp
+00000a13*      _snicmp
+00000a85*      _memcpy
+00000aa6       _memset
+00000ac2*      _memcmp
+00000af1*      _strchr_
+00000b0d*      _atoi_
+00000b5d+      _peekb
+00000b6b*      _pokeb
+00000b7c*      _peekw
+00000b8a*      _pokew
+00000b9b       _far_memcpy
+00000bc2*      _far_memset
+00000bfb+      _putc_
+00000c2e       _puts_
+00000ce2*      _printf_
+00000ebb       _getkey
+00000ed1*      _key_ready
+00000ef2*      _cmdtail
+00000f52*      _parse_args
+00000fbc+      _dos_open
+00000fec+      _dos_create
+0000101f+      _dos_close
+0000104b+      _dos_read
+00001084+      _dos_write
+000010bd*      _dos_seek
+000010ff*      _dos_delete
+0000112b*      _dos_mkdir
+00001157*      _dos_rmdir
+00001183*      _dos_rename
+000011b5*      _dos_chdir
+000011e1*      _dos_getcwd
+000011fb*      _dos_getdrive
+00001214*      _dos_setdrive
+00001230+      _dos_set_dta
+0000123e+      _dos_findfirst
+0000127a*      _dos_findnext
+000012a5*      _dos_exec
+00001337*      _dos_exitcode
+00001343*      _dos_alloc
+0000136f*      _dos_free
+0000139b+      _dos_resize
+000013cd       _shrink_self
+000013df*      _dos_diskfree
+0000144a*      _dos_datetime
+000014b5*      _dos_setdate
+000014d8*      _dos_settime
+00001500*      _file_exists
+0000151d*      _file_size
+00001541*      _copy_file
+000015be       _text_mode
+000015d2       _cls_
+00001601+      _gotoxy
+00001623*      _cursor_off
+00001634*      _cursor_on
+Warning! W1014: stack segment not found
+Warning! W1023: no starting address found, using 00000100
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  1000 (4096.)
+Memory size:  35f0 (13808.)
+Entry point address: 00000100
+Link time: 00:00.75

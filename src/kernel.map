@@ -1,0 +1,122 @@
+Open Watcom Linker Version 2.0 beta Dec 26 2026 06:37:30 (64-bit)
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/12/26 20:49:10
+Executable Image: amdesk.sys
+creating a RAW Binary Image executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          00007a70             000044bc
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_TEXT                  CODE           AUTO           00000000        00007a66
+ZZPAD                  CODE           AUTO           00007a70        00000000
+CONST                  DATA           DGROUP         00007a70        000009e4
+CONST2                 DATA           DGROUP         00008454        00000000
+_DATA                  DATA           DGROUP         00008454        000000c9
+_BSS                   BSS            DGROUP         0000851e        00003a0e
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: entry.obj(entry.obj)
+00000000*      _start
+000002e1       _bios_int
+0000036d       _exec_jump
+000003ad       _terminate_to_kernel
+000003c5*      _dgroup_para
+000003c7       __U4M
+000003ea       __U4D
+00000416*      __I4M
+00000418*      __I4D
+00008454*      _kernel_ss
+00008456*      _kernel_sp
+00008458       _boot_drive
+0000845a       _kernel_ds
+Module: kernel.obj(kernel.obj)
+00000445+      _slen
+00000459+      _scopy
+00000474+      _scat
+0000048e+      _scmp
+000004b3+      _upc
+000004d2+      _sicmp
+00000525+      _snicmp
+00000598+      _memcpy
+000005b9+      _memset
+000005d5*      _memcmp
+00000604+      _strchr_
+0000061e+      _atoi_
+0000066c+      _peekb
+0000067a+      _pokeb
+0000068b+      _peekw
+00000699+      _pokew
+000006aa+      _far_memcpy
+000006d1+      _far_memset
+000006ec*      _far_strlen
+00000710+      _bios_tty
+00000747+      _con_raw_putc
+00000768+      _kputc
+0000079d+      _kputs
+0000084e+      _kprintf
+00000a2a+      _bios_key_ready
+00000a65+      _bios_getkey
+00000a95*      _beep
+00000afb+      _get_datetime
+00000bf7+      _set_date
+00000c3c+      _set_time
+00000c7a+      _dos_date
+00000cb8+      _dos_time
+00000cf9+      _day_of_week
+00000e4d+      _disk_read
+00000eaf+      _disk_write
+00000f52+      _drive_mount
+0000132d+      _drive_check_media
+00002500+      _handle_read
+00002518+      _handle_read_far
+00002766+      _handle_write
+0000277c+      _handle_write_far
+00002a62+      _handle_close
+00003319+      _env_get
+00003361+      _env_set
+0000363c+      _exec_program
+00004151       _int21_dispatch
+00005293       _int25_dispatch
+00005328       _int26_dispatch
+00007499+      _run_command_line
+000076ae+      _shell_run
+000078ab       _kmain
+Warning! W1014: stack segment not found
+Warning! W1023: no starting address found, using 00000000
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  1000 (4096.)
+Memory size:  bf2c (48940.)
+Entry point address: 00000000
+Link time: 00:00.03
